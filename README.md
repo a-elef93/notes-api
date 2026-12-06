@@ -1,4 +1,5 @@
 # Notes API
+[![CI](https://github.com/a-elef93/notes-api/actions/workflows/ci.yml/badge.svg)](https://github.com/a-elef93/notes-api/actions/workflows/ci.yml)
 [![Security scan](https://github.com/a-elef93/notes-api/actions/workflows/security.yml/badge.svg)](https://github.com/a-elef93/notes-api/actions/workflows/security.yml)
 
 A simple REST API for creating and reading notes, built with **Flask** and **Redis** and containerized with **Docker Compose**.
