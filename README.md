@@ -1,67 +1,89 @@
-[![CI](https://github.com/a-elef93/notes-api/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/a-elef93/notes-api/actions/workflows/ci.yml)
-
 # Notes API
 
-A small REST API for storing and reading notes, built with **Flask** and **Redis** and run with **Docker Compose**.
+A simple REST API for creating and reading notes, built with **Flask** and **Redis**. The application is containerized with **Docker Compose** and can also be deployed to a local **Kubernetes** cluster (kind).
 
-The goal of this project is to practice multi-container setups and data persistence: notes are stored in Redis, which uses a named Docker volume, so the data survives `docker compose down` and `up`.
+## Features
 
-## Stack
+- REST API built with Python and Flask
+- Notes stored in Redis, with data persisted across restarts
+- Containerized with Docker and Docker Compose (persistent named volume)
+- Kubernetes manifests: Deployment, Service, ConfigMap and PersistentVolumeClaim
+- Configuration through environment variables (`REDIS_HOST`)
 
-- Python 3.11 / Flask
-- Redis (`redis:alpine`)
-- Docker & Docker Compose
+## Tech Stack
 
-## Run it
+Python · Flask · Redis · Docker · Docker Compose · Kubernetes (kind) · GitHub Actions
+
+## Architecture
+
+```
+Client ──HTTP──> Flask API ──> Redis
+                                 │
+                        Persistent volume
+```
+
+## Getting Started
+
+### Run with Docker Compose
 
 ```bash
-git clone git@github.com:a-elef93/notes-api.git
+git clone https://github.com/a-elef93/notes-api.git
 cd notes-api
-docker compose up -d --build
+docker compose up --build
 ```
 
 The API is available at `http://localhost:5000`.
 
-## Endpoints
-
-| Method | Path     | Description          |
-|--------|----------|----------------------|
-| POST   | /notes   | Add a note           |
-| GET    | /notes   | List all notes       |
-
-```bash
-curl -X POST localhost:5000/notes \
-  -H "Content-Type: application/json" \
-  -d '{"text": "first note"}'
-
-curl localhost:5000/notes
-```
-
-## Data persistence
-
-Redis stores its data in the named volume `redis_data`, mounted at `/data`.
-Notes survive container removal:
+To stop the application:
 
 ```bash
 docker compose down
-docker compose up -d
-curl localhost:5000/notes   # notes are still there
 ```
 
-Note: `docker compose down -v` also removes the volume and deletes the data.
+Notes are stored in a named volume, so they persist after `docker compose down`. Use `docker compose down -v` to delete the data as well.
 
-## Project structure
+### Run on Kubernetes (kind)
 
+```bash
+kind create cluster
+kubectl apply -f k8s/
+kubectl get pods
+kubectl port-forward service/notes-api 5000:5000
 ```
-.
-├── app.py               # Flask application
-├── requirements.txt     # Python dependencies
-├── Dockerfile           # Image for the web service
-└── docker-compose.yml   # web + redis services, named volume
+
+## API Usage
+
+Create a note:
+
+```bash
+curl -X POST http://localhost:5000/notes \
+  -H "Content-Type: application/json" \
+  -d '{"text": "My first note"}'
+```
+
+List notes:
+
+```bash
+curl http://localhost:5000/notes
 ```
 
 ## Configuration
 
-| Variable     | Default | Description                  |
-|--------------|---------|------------------------------|
-| `REDIS_HOST` | `redis` | Hostname of the Redis service |
+| Variable     | Description          | Default |
+|--------------|----------------------|---------|
+| `REDIS_HOST` | Hostname of Redis    | `redis` |
+
+## Security
+
+- **Trivy** scans dependencies, secrets and Dockerfile misconfigurations on every push and pull request (GitHub Actions).
+- **GitHub Advanced Security**: secret scanning with push protection, Dependabot alerts and CodeQL code scanning are enabled.
+
+## What I Learned
+
+- Containerizing a multi-service application and persisting data with volumes
+- Deploying to Kubernetes and debugging pod failures (e.g. `ImagePullBackOff`) with `kubectl`
+- Separating configuration from code with environment variables and ConfigMaps
+
+## Author
+
+Anastasios Eleftheriadis · [GitHub](https://github.com/a-elef93) · [LinkedIn](https://www.linkedin.com/in/anastasios-eleftheriadis-43a153414)
